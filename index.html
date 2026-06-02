@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Limpeza da Casa</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🧹 Limpeza da Casa</h1>
+    <p id="semana-label">Carregando semana…</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab ativo" data-tab="escala">📅 Escala</button>
+    <button class="tab" data-tab="advertencias">⚠️ Louça suja</button>
+  </nav>
+
+  <main>
+    <!-- ABA ESCALA -->
+    <section id="escala" class="aba ativa">
+      <p class="ajuda">Cada semana o rodízio gira automaticamente. Marque o cômodo quando terminar de limpar.</p>
+      <div id="lista-escala" class="cards">
+        <div class="loading">Carregando…</div>
+      </div>
+    </section>
+
+    <!-- ABA ADVERTÊNCIAS -->
+    <section id="advertencias" class="aba">
+      <button id="btn-nova-adv" class="btn-primario">➕ Nova advertência de louça</button>
+
+      <form id="form-adv" class="form-adv escondido">
+        <label>
+          Quem deixou a louça suja?
+          <select id="adv-pessoa">
+            <option value="">— selecione —</option>
+            <option>Gustavo</option>
+            <option>Gabriel</option>
+            <option>João</option>
+            <option>Não sei / todos</option>
+          </select>
+        </label>
+        <label>
+          Descrição
+          <textarea id="adv-descricao" rows="2" placeholder="Ex: panela e pratos no escorredor há 2 dias"></textarea>
+        </label>
+        <label>
+          Foto da louça
+          <input type="file" id="adv-foto" accept="image/*" capture="environment" />
+        </label>
+        <div class="form-acoes">
+          <button type="button" id="btn-cancelar-adv" class="btn-secundario">Cancelar</button>
+          <button type="submit" id="btn-salvar-adv" class="btn-primario">Salvar advertência</button>
+        </div>
+      </form>
+
+      <div id="lista-adv" class="lista-adv">
+        <div class="loading">Carregando…</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast escondido"></div>
+
+  <!-- Supabase + app -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
