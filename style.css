@@ -151,6 +151,18 @@ main { padding: 16px; max-width: 560px; margin: 0 auto; }
 .btn-resolver { background: var(--verde); color: #fff; }
 .btn-excluir { background: #fee2e2; color: var(--vermelho); }
 
+.aviso-louca {
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-left: 4px solid var(--amarelo);
+  color: #92400e;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
 .escondido { display: none !important; }
 .loading { text-align: center; color: var(--cinza); padding: 30px; }
 .vazio { text-align: center; color: var(--cinza); padding: 30px; font-size: 0.9rem; }
