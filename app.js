@@ -122,6 +122,44 @@ async function alternarConclusao(comodo, novoValor) {
 // ==========================================================================
 const formAdv = document.getElementById("form-adv");
 
+// ---------- Compressão de imagem (no navegador, antes do upload) -----------
+// Reduz a resolução (máx. 1024px no maior lado) e reencoda em JPEG com
+// qualidade baixa. A qualidade visual não é prioridade — o objetivo é
+// ocupar o mínimo de espaço possível no Storage.
+function comprimirImagem(arquivo, { maxLado = 400, qualidade = 0.5 } = {}) {
+  return new Promise((resolve, reject) => {
+    if (!arquivo.type.startsWith("image/")) { resolve(arquivo); return; }
+    const img = new Image();
+    const url = URL.createObjectURL(arquivo);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let { width, height } = img;
+      if (width > height && width > maxLado) {
+        height = Math.round((height * maxLado) / width);
+        width = maxLado;
+      } else if (height > maxLado) {
+        width = Math.round((width * maxLado) / height);
+        height = maxLado;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) { reject(new Error("Falha ao comprimir imagem")); return; }
+          // Se a compressão não ajudou, mantém o original.
+          resolve(blob.size < arquivo.size ? blob : arquivo);
+        },
+        "image/jpeg",
+        qualidade
+      );
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Imagem inválida")); };
+    img.src = url;
+  });
+}
+
 document.getElementById("btn-nova-adv").addEventListener("click", () => {
   formAdv.classList.remove("escondido");
   document.getElementById("btn-nova-adv").classList.add("escondido");
@@ -153,9 +191,12 @@ formAdv.addEventListener("submit", async (e) => {
   try {
     let foto_url = null;
     if (arquivo) {
-      const nome = `${Date.now()}-${Math.random().toString(36).slice(2)}.${arquivo.name.split(".").pop()}`;
-      const { error: upErr } = await sb.storage.from(BUCKET_FOTOS).upload(nome, arquivo, {
+      const comprimida = await comprimirImagem(arquivo);
+      const ext = comprimida === arquivo ? arquivo.name.split(".").pop() : "jpg";
+      const nome = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error: upErr } = await sb.storage.from(BUCKET_FOTOS).upload(nome, comprimida, {
         cacheControl: "3600",
+        contentType: comprimida.type || arquivo.type,
         upsert: false,
       });
       if (upErr) throw upErr;
